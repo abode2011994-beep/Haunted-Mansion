@@ -56,6 +56,7 @@ const menu = document.getElementById("menu");
 const playButton = document.getElementById("playButton");
 
 playButton.addEventListener("click", () => {
+    startTimer();
     controls.lock();
 });
 
@@ -190,6 +191,104 @@ generateMaze();
 const ghosts = [];
 const GHOST_COUNT = 4;
 
+//game stats
+let timeElapsed = 0;
+let ghostsKilled = 0;
+
+let playerHealth = 100;
+const healthDisplay = document.getElementById("health");
+
+let damageCooldown = 0;
+
+const timerDisplay = document.getElementById("timer");
+const ghostsKilledDisplay = document.getElementById("ghostsKilled");
+
+let timerInterval = null;
+
+const gameOverScreen = document.getElementById("gameOverScreen");
+const finalTimeDisplay = document.getElementById("finalTime");
+const finalKillsDisplay = document.getElementById("finalKills");
+const restartButton = document.getElementById("restartButton");
+
+//victory screen
+const victoryScreen = document.getElementById("victoryScreen");
+const victoryTime = document.getElementById("victoryTime");
+const victoryKills = document.getElementById("victoryKills");
+
+const victoryRestartButton = document.getElementById("victoryRestartButton");
+const mainMenuButton = document.getElementById("mainMenuButton");
+
+
+let gameEnded = false;
+
+function startTimer() {
+    clearInterval(timerInterval);
+
+    gameEnded = false;
+    playerHealth = 100;
+    healthDisplay.textContent = playerHealth;
+
+    gameOverScreen.style.display = "none";
+
+    timeElapsed = 0;
+    ghostsKilled = 0;
+    timerDisplay.textContent = "00:00";
+    ghostsKilledDisplay.textContent = "0";
+
+    timerInterval = setInterval(() => {
+        timeElapsed++;
+
+        const minutes = Math.floor(timeElapsed / 60);
+        const seconds = timeElapsed % 60;
+
+        timerDisplay.textContent =
+        String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0");
+    }, 1000);
+}
+
+function endGame() {
+    if (gameEnded) return;
+    gameEnded = true;
+
+    clearInterval(timerInterval);
+
+    finalTimeDisplay.textContent = timerDisplay.textContent;
+    finalKillsDisplay.textContent = ghostsKilled;
+
+    controls.unlock();
+
+    gameOverScreen.style.display = "flex";
+}
+
+function updatePlayerHealth() {
+    if (damageCooldown > 0) {
+        damageCooldown--;
+    }
+
+    for (const ghost of ghosts) {
+        const distance = ghost.position.distanceTo(camera.position);
+
+        if (distance < 1.5 && damageCooldown <= 0) {
+            playerHealth -= 10;
+
+            if (playerHealth < 0) {
+                playerHealth = 0;
+            }
+            healthDisplay.textContent = playerHealth;
+
+            if (playerHealth <= 0) {
+                endGame();
+                return;
+            }
+            damageCooldown = 60;
+
+            console.log("player damage");
+            break;
+        }
+    }
+}
+
 const ghostMaterial = new THREE.MeshStandardMaterial({
     color: 0xD8CBB7,
     roughness: 0.8
@@ -296,6 +395,50 @@ for (let row = 0; row < MAZE_SIZE; row++) {
     }
 }
 
+//exit
+const exit = new THREE.Mesh(
+    new THREE.BoxGeometry(1.5, 2.5, 0.3),
+    new THREE.MeshStandardMaterial({
+        color: 0xC49A65,
+        emissive: 0x54231D,
+        emissiveIntensity: 1
+    })
+);
+
+exit.position.set(
+    gridToWorld(13),
+    1.25,
+    gridToWorld(13)
+);
+
+scene.add(exit);
+
+
+//check exit
+function checkExit() {
+    const distance = camera.position.distanceTo(exit.position);
+
+    if (distance < 1.5) {
+        winGame();
+    }
+}
+
+function winGame() {
+    if (gameEnded) return;
+
+    gameEnded = true;
+    clearInterval(timerInterval);
+
+    victoryTime.textContent = timerDisplay.textContent;
+    victoryKills.textContent = ghostsKilled;
+
+    controls.unlock();
+
+    menu.style.display = "none";
+    gameOverScreen.style.display = "none";
+    victoryScreen.style.display = "flex"
+}
+
 //place player at the maze entrance
 camera.position.set(
     gridToWorld(1),
@@ -369,6 +512,9 @@ function shoot() {
 
         scene.remove(hitGhost);
 
+        ghostsKilled++;
+        ghostsKilledDisplay.textContent = ghostsKilled
+
         const ghostIndex = ghosts.indexOf(hitGhost);
 
         if (ghostIndex !== -1) {
@@ -378,13 +524,6 @@ function shoot() {
         console.log("Ghost hit!");
     }
 }
-
-// Click to shoot
-document.addEventListener("mousedown", (event) => {
-    if (event.button === 0) {
-        shoot();
-    }
-});
 
 
 //click to shoot
@@ -419,7 +558,7 @@ function updateGhosts() {
 
         ghost.userData.moveTimer--;
 
-        // Choose a new direction every so often
+ 
         if (ghost.userData.moveTimer <= 0) {
 
             const directions = [
@@ -435,11 +574,33 @@ function updateGhosts() {
             ghost.userData.moveTimer = 60;
         }
 
-        // Move ghost slowly
-        ghost.position.addScaledVector(
+
+        const nextPosition = ghost.position.clone().addScaledVector(
             ghost.userData.direction,
             0.025
         );
+
+        const ghostBox = new THREE.Box3().setFromCenterAndSize(
+            nextPosition,
+            new THREE.Vector3(0.8, 0.8, 0.8)
+        );
+
+        let collided = false;
+
+        for (const wall of mazeWalls) {
+            const wallBox = new THREE.Box3().setFromObject(wall);
+
+            if (ghostBox.intersectsBox(wallBox)) {
+                collided = true;
+                break;
+            }
+        }
+
+        if (collided) {
+            ghost.userData.moveTimer = 0;
+        }else {
+            ghost.position.copy(nextPosition);
+        }
     }
 }
 
@@ -474,9 +635,12 @@ function animate() {
         if (collided) {
             camera.position.copy(oldPosition);
         }
-    }
 
+    checkExit();
+    updatePlayerHealth();
     updateGhosts();
+
+    }
 
     renderer.render(scene, camera);
 }
@@ -494,4 +658,17 @@ window.addEventListener("resize", () => {
         window.innerWidth,
         window.innerHeight
     );
+});
+
+restartButton.addEventListener("click", () => {
+    window.location.reload();
+});
+
+victoryRestartButton.addEventListener("click", () => {
+    window.location.reload();
+});
+
+mainMenuButton.addEventListener("click", () => {
+    victoryScreen.style.display = "none";
+    menu.style.display = "flex";
 });
