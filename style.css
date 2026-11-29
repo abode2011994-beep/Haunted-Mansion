@@ -68,3 +68,102 @@ button:hover {
     border-color: #C49A65;
     color: #FFFFFF;
 }
+
+#hud {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+
+    z-index: 10;
+    pointer-events: none;
+}
+
+#hud-item {
+    background: rgba(16, 13, 11, 0.9);
+    border: 1px solid #54231D;
+    padding: 12px 20px;
+    text-align: center;
+    color: #D8CBB7;
+    min-width: 120px;
+}
+
+.hud-item span {
+    color: #C49A65;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.hud-item p {
+    font-size: 24px;
+    margin: 5px 0 0;
+}
+
+#health {
+    color: #C49A42;
+}
+
+#gameOverScreen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 13, 11, 0.96);
+    z-index: 20;
+
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    color: #D8CBB7;
+    text-align: center;
+}
+
+#gameOverScreen p {
+    color: #C49A65;
+    font-size: 18px;
+}
+
+#restartButton {
+    margin-top: 20px;
+    padding: 14px 30px;
+    background: #54231D;
+    color: #D8CBB7;
+    border: 1px solid #C49A65;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+#victoryScreen {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: 100D0B;
+    border: 2px solid #C49A65;
+    padding: 35px;
+    text-align: center;
+    color: #D8CBB7;
+    z-index: 100;
+    min-width: 280px;
+}
+
+#victoryScreen h1 {
+    color: #C49A65;
+    letter-spacing: 3px;
+}
+
+#victoryScreen button {
+    background: #54231D;
+    color: white;
+    border: 1px solid #C49A65;
+    padding: 12px 20px;
+    margin: 8px;
+    cursor: pointer;
+}
