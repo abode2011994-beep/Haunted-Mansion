@@ -34,5 +34,5 @@ there are still many bugs that need to be fixed but for now thats it I'll contin
 
 ## Screenshots
 
-![Haunted Maze Gameplay](haunted-maze.png)
+![Haunted Maze Gameplay](haunted-maze.png.png)
 
