@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,14 +20,56 @@
 
     <div id="menu">
         <h1>HAUNTED MAZE</h1>
-        <p>Find the keys. Escape the ghosts.</p>
+        <p>Kill the ghosts.</p>
         <button id="playButton">ENTER THE MAZE</button>
     </div>
 
-    <div id="game"></div>
+    <div id="game">
+
+        <div id="hud">
+
+            <div class="hud-item">
+                <span>TIMER</span>
+                <p id="timer">00:00</p>
+            </div>
+
+            <div class="hud-item">
+                <span>GHOSTS KILLED</span>
+                <p id="ghostsKilled">0</p>
+            </div>
+
+            <div class="hud-item">
+                <span>HEALTH</span>
+                <P id="health">100</P>
+            </div>
+             
+            <div id="gameOverScreen">
+                <h1>YOU DIED</h1>
+
+                <p>TIME SURVIVED: <span id="finalTime">00:00</span></p>
+
+                <p>GHOSTS KILLED: <span id="finalKills">0</span></p>
+
+
+                <button id="restartButton">PLAY AGAIN</button>
+            </div>
+
+            <div id="victoryScreen">
+                <h1>YOU ESCAPED</h1>
+
+                <p>TIME TAKEN: <span id="victoryTime">00:00</span></p>
+
+                <p>GHOSTS KILLED: <span id="victoryKills">0</span></p>
+
+                <button id="vicotryRestartButton">PLAY AGAIN</button>
+                <button id="mainMenuButton">MAIN MENU</button>
+
+            </div>
+
+        </div>
+
 
     <script type="module" src="main.js"></script>
 
 </body>
 </html>
-
