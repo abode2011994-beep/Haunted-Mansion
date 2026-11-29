@@ -32,3 +32,7 @@ me and little help with ai 40-50%
 
 there are still many bugs that need to be fixed but for now thats it I'll continue some other time
 
+## Screenshots
+
+![Haunted Maze Gameplay](haunted-maze.png)
+
